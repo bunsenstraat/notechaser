@@ -1,4 +1,5 @@
-// NoteChaser — Progressions by ear (lives in the Find the Bass mode)
+// NoteChaser — Progressions by ear (the naming exercises of that mode; its
+// internal id is still 'bass', from when it was Find the Bass)
 //
 // Sing the roots was already there. These are the naming exercises — the
 // sound is in your head, the words aren't yet:
@@ -14,7 +15,7 @@
 
 const ROOT_NUMERALS = ['I', '♭II', 'II', '♭III', 'III', 'IV', '♯IV', 'V', '♭VI', 'VI', '♭VII', 'VII'];
 
-// Rootless voicings for the naming exercises. Find the Bass's table, except
+// Rootless voicings for the naming exercises. Sing the roots' table, except
 // Maj7 'A': there it's 1 3 5 7 (with the root), which sits in a different
 // register from every other rootless form and made each major 7th lurch.
 // Here it's the standard 3 5 7 9. (Sing the roots keeps its own table.)
@@ -102,14 +103,21 @@ function peBuild() {
   const usePositions = bassExercise === 'positions' || bassVoicing === 'positions';
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   const centre = arr => arr.reduce((x, y) => x + y, 0) / arr.length;
-  const first = pick(['A', 'B']); // the first chord's form is a free choice — vary it
+  // I → X → I drills (abc) use all three positions: the I chord starts in
+  // A, B or C and comes back in the same one; the middle chord takes the
+  // closest position (preferring a different one on a tie). Everything else
+  // uses the A/B system.
+  const abc = usePositions && peProg.abc;
+  const formKeys = abc ? ['A', 'B', 'C'] : ['A', 'B'];
+  const first = pick(formKeys); // the first chord's form is a free choice — vary it
+  const lastIdx = peProg.chords.length - 1;
   const chords = peProg.chords.map(ch => ({ ch, pc: (bassKeyRoot + ch.degRoot) % 12 }));
 
   // The whole progression is planned at once (it's at most a handful of
   // chords), so a run of fourths that drifts downward is placed high enough
   // at the start never to have to leap back up an octave halfway through.
   const stages = chords.map(({ ch, pc }, i) => {
-    let keys = i === 0 ? [first] : ['A', 'B'];
+    let keys = i === 0 || (abc && i === lastIdx) ? [first] : formKeys;
     const forms = keys.map(k => ({
       key: k,
       intervals: usePositions
@@ -119,7 +127,7 @@ function peBuild() {
     return peCandidates(pc, forms, usePositions);
   });
   const fourth = i => [5, 7].includes((chords[i].pc - chords[i - 1].pc + 12) % 12);
-  const allowed = (i, a, b) => !usePositions || !fourth(i) || a.form !== b.form;
+  const allowed = (i, a, b) => !usePositions || abc || !fourth(i) || a.form !== b.form;
 
   // Dynamic programme: cheapest total motion ending in each candidate
   let layer = stages[0].map(c => ({ c, cost: Math.abs(centre(c.upper) - (usePositions ? 60 : 64)) * 0.5, path: [c] }));
@@ -128,7 +136,7 @@ function peBuild() {
       let best = null;
       for (const prev of layer) {
         if (!allowed(i, prev.c, c)) continue;
-        const cost = prev.cost + peMotion(prev.c.upper, c.upper);
+        const cost = prev.cost + peMotion(prev.c.upper, c.upper) + (abc && prev.c.form === c.form ? 0.01 : 0);
         if (!best || cost < best.cost) best = { c, cost, path: prev.path.concat([c]) };
       }
       return best;
@@ -187,7 +195,10 @@ function peAnswers() {
       .map(i => ({ value: String(i), label: CADENCES[i].name, sub: CADENCES[i].short.replace(/→/g, '→\u200b') }));
   }
   if (bassExercise === 'positions') {
-    return [{ value: 'A', label: 'A position', sub: '1 3 5 7' }, { value: 'B', label: 'B position', sub: '1 7 3 5' }];
+    const out = [{ value: 'A', label: 'A position', sub: '1 3 5 7' }, { value: 'B', label: 'B position', sub: '1 7 3 5' }];
+    // C only exists in the I → X → I drills
+    if (pePlayable().some(i => CADENCES[i].abc)) out.push({ value: 'C', label: 'C position', sub: '1 5 7 3' });
+    return out;
   }
   // roots: only the degrees the selected progressions use, in chromatic order
   const degs = new Set();

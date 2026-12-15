@@ -559,6 +559,63 @@ PROGRESSIONS.push(
     ]
   },
 );
+// Progressions by ear, Name the positions: the same I → X → I drills, with
+// the I chord starting in A, B or C at random (see peBuild).
+CADENCES.push(
+  {
+    name: 'I-ii-I', short: 'I△→ii⁷→I△', cat: 'major', abc: true,
+    chords: [
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+      { degRoot: 2, name: 'ii-7', quality: 'm7' },
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+    ]
+  },
+  {
+    name: 'I-iii-I', short: 'I△→iii⁷→I△', cat: 'major', abc: true,
+    chords: [
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+      { degRoot: 4, name: 'iii-7', quality: 'm7' },
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+    ]
+  },
+  {
+    name: 'I-IV-I', short: 'I△→IV△→I△', cat: 'major', abc: true,
+    chords: [
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+      { degRoot: 5, name: 'IVMaj7', quality: 'Maj7' },
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+    ]
+  },
+  {
+    name: 'I-V-I', short: 'I△→V⁷→I△', cat: 'major', abc: true,
+    chords: [
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+      { degRoot: 7, name: 'V7', quality: '7' },
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+    ]
+  },
+  {
+    name: 'I-vi-I', short: 'I△→vi⁷→I△', cat: 'major', abc: true,
+    chords: [
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+      { degRoot: 9, name: 'vi-7', quality: 'm7' },
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+    ]
+  },
+  {
+    name: 'I-vii-I', short: 'I△→viiø→I△', cat: 'major', abc: true,
+    chords: [
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+      { degRoot: 11, name: 'viiø7', quality: 'm7b5' },
+      { degRoot: 0,  name: 'IMaj7', quality: 'Maj7' },
+    ]
+  },
+);
+Object.assign(SPEECH_MAP, {
+  'I-ii-I': 'one two one', 'I-iii-I': 'one three one', 'I-IV-I': 'one four one',
+  'I-V-I': 'one five one', 'I-vi-I': 'one six one', 'I-vii-I': 'one seven one',
+});
+
 // I → (any chord of the major scale) → I, with the I chord in each of
 // positions A, B and C. The middle chord takes whichever position moves the
 // upper voices least: up a 4th rotates A→B→C→A, down a 4th the other way
