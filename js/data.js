@@ -559,6 +559,178 @@ PROGRESSIONS.push(
     ]
   },
 );
+// I → (any chord of the major scale) → I, with the I chord in each of
+// positions A, B and C. The middle chord takes whichever position moves the
+// upper voices least: up a 4th rotates A→B→C→A, down a 4th the other way
+// (so Cmaj7 A → G7 C → Cmaj7 A). On a tie, the position that differs.
+PROGRESSIONS.push(
+  {
+    name: 'I-ii-I (A A A)', short: 'I△ A → ii⁷ A → I△ A', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+      { degRoot: 2, chordName: 'Min7 Pos A' },
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+    ]
+  },
+  {
+    name: 'I-ii-I (B B B)', short: 'I△ B → ii⁷ B → I△ B', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+      { degRoot: 2, chordName: 'Min7 Pos B' },
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+    ]
+  },
+  {
+    name: 'I-ii-I (C C C)', short: 'I△ C → ii⁷ C → I△ C', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+      { degRoot: 2, chordName: 'Min7 Pos C' },
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+    ]
+  },
+  {
+    name: 'I-iii-I (A B A)', short: 'I△ A → iii⁷ B → I△ A', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+      { degRoot: 4, chordName: 'Min7 Pos B' },
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+    ]
+  },
+  {
+    name: 'I-iii-I (B C B)', short: 'I△ B → iii⁷ C → I△ B', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+      { degRoot: 4, chordName: 'Min7 Pos C' },
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+    ]
+  },
+  {
+    name: 'I-iii-I (C A C)', short: 'I△ C → iii⁷ A → I△ C', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+      { degRoot: 4, chordName: 'Min7 Pos A' },
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+    ]
+  },
+  {
+    name: 'I-IV-I (A B A)', short: 'I△ A → IV△ B → I△ A', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+      { degRoot: 5, chordName: 'Maj7 Pos B' },
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+    ]
+  },
+  {
+    name: 'I-IV-I (B C B)', short: 'I△ B → IV△ C → I△ B', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+      { degRoot: 5, chordName: 'Maj7 Pos C' },
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+    ]
+  },
+  {
+    name: 'I-IV-I (C A C)', short: 'I△ C → IV△ A → I△ C', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+      { degRoot: 5, chordName: 'Maj7 Pos A' },
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+    ]
+  },
+  {
+    name: 'I-V-I (A C A)', short: 'I△ A → V⁷ C → I△ A', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+      { degRoot: 7, chordName: 'Dom7 Pos C' },
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+    ]
+  },
+  {
+    name: 'I-V-I (B A B)', short: 'I△ B → V⁷ A → I△ B', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+      { degRoot: 7, chordName: 'Dom7 Pos A' },
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+    ]
+  },
+  {
+    name: 'I-V-I (C B C)', short: 'I△ C → V⁷ B → I△ C', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+      { degRoot: 7, chordName: 'Dom7 Pos B' },
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+    ]
+  },
+  {
+    name: 'I-vi-I (A C A)', short: 'I△ A → vi⁷ C → I△ A', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+      { degRoot: 9, chordName: 'Min7 Pos C' },
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+    ]
+  },
+  {
+    name: 'I-vi-I (B A B)', short: 'I△ B → vi⁷ A → I△ B', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+      { degRoot: 9, chordName: 'Min7 Pos A' },
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+    ]
+  },
+  {
+    name: 'I-vi-I (C B C)', short: 'I△ C → vi⁷ B → I△ C', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+      { degRoot: 9, chordName: 'Min7 Pos B' },
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+    ]
+  },
+  {
+    name: 'I-vii-I (A C A)', short: 'I△ A → viiø C → I△ A', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+      { degRoot: 11, chordName: 'Half-Dim7 Pos C' },
+      { degRoot: 0, chordName: 'Maj7 Pos A' },
+    ]
+  },
+  {
+    name: 'I-vii-I (B A B)', short: 'I△ B → viiø A → I△ B', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+      { degRoot: 11, chordName: 'Half-Dim7 Pos A' },
+      { degRoot: 0, chordName: 'Maj7 Pos B' },
+    ]
+  },
+  {
+    name: 'I-vii-I (C B C)', short: 'I△ C → viiø B → I△ C', cat: 'positions',
+    chords: [
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+      { degRoot: 11, chordName: 'Half-Dim7 Pos B' },
+      { degRoot: 0, chordName: 'Maj7 Pos C' },
+    ]
+  },
+);
+
+Object.assign(SPEECH_MAP, {
+  'I-ii-I (A A A)': 'one two one, A A A',
+  'I-ii-I (B B B)': 'one two one, B B B',
+  'I-ii-I (C C C)': 'one two one, C C C',
+  'I-iii-I (A B A)': 'one three one, A B A',
+  'I-iii-I (B C B)': 'one three one, B C B',
+  'I-iii-I (C A C)': 'one three one, C A C',
+  'I-IV-I (A B A)': 'one four one, A B A',
+  'I-IV-I (B C B)': 'one four one, B C B',
+  'I-IV-I (C A C)': 'one four one, C A C',
+  'I-V-I (A C A)': 'one five one, A C A',
+  'I-V-I (B A B)': 'one five one, B A B',
+  'I-V-I (C B C)': 'one five one, C B C',
+  'I-vi-I (A C A)': 'one six one, A C A',
+  'I-vi-I (B A B)': 'one six one, B A B',
+  'I-vi-I (C B C)': 'one six one, C B C',
+  'I-vii-I (A C A)': 'one seven one, A C A',
+  'I-vii-I (B A B)': 'one seven one, B A B',
+  'I-vii-I (C B C)': 'one seven one, C B C',
+});
+
 // Some favourites, for playing around: cycles, Coltrane, Dameron, the
 // standards' bridges and turnarounds.
 CADENCES.push(

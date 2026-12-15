@@ -2035,11 +2035,36 @@ function answerIdentify(answer) {
 // ── PROGRESSION MODE HELPERS ──
 let progChordRootDisplay = ''; // jazz-friendly name for current chord root
 
+// Where chord i of the current progression is voiced. Normally around middle
+// C; position drills keep the octave that moves the upper voices least from
+// the previous chord, since a chord placed on its own can jump an octave and
+// hide the voice leading the drill is about.
+function progVoicedRoot(i) {
+  const def = currentProgression.chords[i];
+  const type = resolveChordType(def.chordName);
+  const pc = (progKeyRoot + def.degRoot) % 12;
+  let root = placeChordRoot(pc, type);
+  if (currentProgression.cat === 'positions' && i > 0) {
+    const prevType = resolveChordType(currentProgression.chords[i - 1].chordName);
+    const prevRoot = progVoicedRoot(i - 1);
+    const upper = (t, r) => t.intervals.slice(1).map(x => r + x).sort((a, b) => a - b);
+    const prevUp = upper(prevType, prevRoot);
+    let best = null;
+    for (const r of [root - 12, root, root + 12]) {
+      const up = upper(type, r);
+      const move = up.reduce((sum, n, k) => sum + Math.abs(n - prevUp[k]), 0) + Math.abs(r - root) / 100;
+      if (!best || move < best.move) best = { move, r };
+    }
+    root = best.r;
+  }
+  return root;
+}
+
 function setupProgChord() {
   const chordDef = currentProgression.chords[progChordIndex];
   progCurrentChordType = resolveChordType(chordDef.chordName);
   const chordRootPC = (progKeyRoot + chordDef.degRoot) % 12;
-  progCurrentRoot = placeChordRoot(chordRootPC, progCurrentChordType);
+  progCurrentRoot = progVoicedRoot(progChordIndex);
   progTargetNotes = new Set(progCurrentChordType.intervals.map(s => progCurrentRoot + s));
   progHitNotes = new Set();
   progChordRootDisplay = jazzNoteName(chordRootPC);
