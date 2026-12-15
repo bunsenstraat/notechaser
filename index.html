@@ -27,7 +27,7 @@
       <button class="mode-btn" data-mode="melody" onclick="setMode('melody')">&#127926; Melody</button>
       <button class="mode-btn" data-mode="harmonic" onclick="setMode('harmonic')">&#127925; Harmonic Melody</button>
       <button class="mode-btn" data-mode="chord" onclick="setMode('chord')">&#127927; Chords</button>
-      <button class="mode-btn" data-mode="bass" onclick="setMode('bass')">&#127928; Find the Bass</button>
+      <button class="mode-btn" data-mode="bass" onclick="setMode('bass')">&#127911; Progressions by Ear</button>
       <button class="mode-btn" data-mode="scale" onclick="setMode('scale')">&#127925; Scales</button>
       <button class="mode-btn" data-mode="licks" onclick="setMode('licks')">&#127927; Licks</button>
       <button class="mode-btn" data-mode="progression" onclick="setMode('progression')">&#127929; Progressions</button>
@@ -144,6 +144,7 @@
         <button class="preset-btn" onclick="cadencePreset('major')">Major</button>
         <button class="preset-btn" onclick="cadencePreset('minor')">Minor</button>
         <button class="preset-btn" onclick="cadencePreset('single')">Single</button>
+        <button class="preset-btn" onclick="cadencePreset('positions')" title="I → each chord of the major scale → I — with Name the positions, the I chord starts in A, B or C">I-X-I</button>
         <button class="preset-btn" onclick="cadencePreset('all')">All</button>
         <button class="preset-btn" onclick="cadencePreset('none')">Clear</button>
       </div>
@@ -446,7 +447,7 @@
       <button class="preset-btn progress-filter-btn" data-pfilter="progression" onclick="setProgressFilter('progression')">Prog</button>
       <button class="preset-btn progress-filter-btn" data-pfilter="scale" onclick="setProgressFilter('scale')">Scales</button>
       <button class="preset-btn progress-filter-btn" data-pfilter="licks" onclick="setProgressFilter('licks')">Licks</button>
-      <button class="preset-btn progress-filter-btn" data-pfilter="bass" onclick="setProgressFilter('bass')">Bass</button>
+      <button class="preset-btn progress-filter-btn" data-pfilter="bass" onclick="setProgressFilter('bass')">By Ear</button>
       <button class="preset-btn progress-filter-btn" data-pfilter="target" onclick="setProgressFilter('target')">Target</button>
       <button class="preset-btn progress-filter-btn" data-pfilter="weakest" onclick="setProgressFilter('weakest')">Weakest</button>
       <button class="preset-btn progress-filter-btn" data-pfilter="mastered" onclick="setProgressFilter('mastered')">Mastered</button>

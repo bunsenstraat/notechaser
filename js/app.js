@@ -662,6 +662,8 @@ function cadencePreset(p) {
     CADENCES.forEach((c, i) => { if (c.cat === 'minor') { selectedCadences.add(i); btns[i].classList.add('selected'); } });
   } else if (p === 'single') {
     CADENCES.forEach((c, i) => { if (c.cat === 'single') { selectedCadences.add(i); btns[i].classList.add('selected'); } });
+  } else if (p === 'positions') {
+    CADENCES.forEach((c, i) => { if (c.abc) { selectedCadences.add(i); btns[i].classList.add('selected'); } });
   } else if (p === 'all') {
     CADENCES.forEach((_, i) => { selectedCadences.add(i); btns[i].classList.add('selected'); });
   }
