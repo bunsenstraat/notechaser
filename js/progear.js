@@ -36,6 +36,12 @@ let peHeard = false;            // it has started sounding — answers open
 let peClean = true;             // no mistakes on this progression yet
 let peOrder = [];               // answer values in button order (1–9 keys)
 
+// Test mode: a fixed number of progressions, no feedback until the end —
+// every answer counts, so no guessing your way to the right button.
+let peTestLength = 0;           // 0 = practice; else progressions in the test
+let peTestLog = [];             // per progression: { name, key, chords, answers }
+try { peTestLength = parseInt(localStorage.getItem('notechaser_prog_test') || '0') || 0; } catch (e) {}
+
 function isProgEar() { return gameMode === 'bass' && bassExercise !== 'sing'; }
 
 // Single-chord "cadences" have nothing to name as a progression
@@ -49,8 +55,15 @@ function setBassExercise(ex) {
   document.querySelectorAll('.bass-ex-btn').forEach(b => b.classList.toggle('selected', b.dataset.bex === ex));
   // Voicing style applies to naming progressions/roots; positions are always positions
   document.getElementById('bassVoicingRow').style.display = (ex === 'name' || ex === 'roots') ? '' : 'none';
+  document.getElementById('peTestRow').style.display = ex === 'sing' ? 'none' : '';
   if (typeof refreshInputHint === 'function') refreshInputHint();
   updateStartBtn();
+}
+
+function setPeTest(n) {
+  peTestLength = n;
+  try { localStorage.setItem('notechaser_prog_test', String(n)); } catch (e) {}
+  document.querySelectorAll('.pe-test-btn').forEach(b => b.classList.toggle('selected', +b.dataset.petest === n));
 }
 
 function setBassVoicing(v) {
@@ -162,19 +175,19 @@ const PE_SPACING = 1.6;
 
 // The key, when announced, comes with its tonic in the bass — a reference to
 // hear the degrees against. Hard mode gives neither.
-function pePlay(withReference, done) {
+function pePlay(withReference, done, chords = peChords, keyRoot = bassKeyRoot) {
   melodyPlaying = true;
   peHeard = true;
   const events = [];
   let t = 0;
   if (withReference) {
-    const tonic = 36 + bassKeyRoot;
+    const tonic = 36 + keyRoot;
     events.push({ notes: [tonic, tonic + 12], at: 0, dur: 1.0 });
     t = 1.4;
   }
-  peChords.forEach((c, i) => events.push({ notes: c.notes, at: t + i * PE_SPACING, dur: PE_SPACING - 0.1 }));
+  chords.forEach((c, i) => events.push({ notes: c.notes, at: t + i * PE_SPACING, dur: PE_SPACING - 0.1 }));
   playSequence(events, {
-    totalDur: t + peChords.length * PE_SPACING,
+    totalDur: t + chords.length * PE_SPACING,
     onEnd: () => { melodyPlaying = false; if (done) done(); },
   });
 }
@@ -247,6 +260,7 @@ function peAnswer(value) {
   const onGameScreen = document.getElementById('game').classList.contains('active');
   if (!onGameScreen || !isProgEar() || !peHeard || peBusy || peDone) return;
   if (!listenGateOpen()) armListening();
+  if (peTestLength) { peTestAnswer(value); return; }
   if (value !== peTruth()) {
     const btn = peMark(value, 'wrong');
     if (btn) btn.disabled = true;
@@ -304,6 +318,7 @@ function peNext() {
   if (melodyPlaying) { later(peNext, 100); return; }
   if (!gameActive) return;
   peBuild();
+  peTestBegin();
   beginAssignmentAttempt();
   peResetButtons();
   peRender();
@@ -317,6 +332,7 @@ function peNext() {
 // X: show the answer, charge the mistake, move on
 function peSkip() {
   if (!isProgEar() || peBusy || peDone || !peHeard) return;
+  if (peTestLength) { peTestAnswer(null); return; } // no answer = wrong, no reveal
   markAssignmentMistake();
   peClean = false;
   peMark(peTruth(), 'reveal');
@@ -327,7 +343,9 @@ function peSkip() {
 function peStartGame() {
   score = 0;
   peProg = null;
+  peTestLog = [];
   peBuild();
+  peTestBegin();
   beginAssignmentAttempt();
   peBuildGrid();
   buildPiano();
@@ -366,7 +384,13 @@ function peRender() {
   const n = peChords.length;
   const cur = Math.min(peStep, n - 1);
   const heading = document.getElementById('intervalDisplay');
-  if (bassExercise === 'name') {
+  if (peTestLength) {
+    // Never the answer, never right/wrong — just where you are in the test
+    const q = `${Math.min(peTestLog.length, peTestLength)}/${peTestLength}`;
+    heading.textContent = bassExercise === 'name' ? `Test ${q} — which progression?`
+      : bassExercise === 'positions' ? `Test ${q} · Chord ${cur + 1} of ${n} · ${peChords[cur].name} — which position?`
+      : `Test ${q} · Chord ${cur + 1} of ${n} — which root?`;
+  } else if (bassExercise === 'name') {
     heading.textContent = peStep >= n ? peProg.name : 'Which progression?';
   } else if (peStep >= n) {
     heading.textContent = peProg.name;
@@ -378,7 +402,7 @@ function peRender() {
   setNoteBoxLabels('Key', 'Answer');
   document.getElementById('noteFrom').textContent = bassAnnounceKey ? currentKeyDisplay : '?';
   const last = peStep > 0 ? peChords[Math.min(peStep, n) - 1] : null;
-  document.getElementById('noteTarget').textContent =
+  document.getElementById('noteTarget').textContent = peTestLength ? '?' :
     bassExercise === 'name' ? (peStep >= n ? '✓' : '?')
     : last ? (bassExercise === 'positions' ? last.pos : ROOT_NUMERALS[last.degRoot]) : '?';
   document.getElementById('arrowDir').innerHTML = '&#127911;';
@@ -394,8 +418,19 @@ function peRenderSlots() {
   if (!el) return;
   // Naming the progression: even the number of slots is a clue, so no slots
   // until it's answered
-  if (!isProgEar() || !peProg || (bassExercise === 'name' && !peDone && peStep < peChords.length)) {
+  if (!isProgEar() || !peProg || (bassExercise === 'name' && (peTestLength || (!peDone && peStep < peChords.length)))) {
     el.style.display = 'none';
+    return;
+  }
+  if (peTestLength) {
+    // Your own answers so far, neutral — whether they're right waits for the end
+    const given = (peTestLog[peTestLog.length - 1] || { answers: [] }).answers;
+    el.innerHTML = peChords.map((c, i) => {
+      const a = given[i];
+      const text = a ? (a.given === null ? '–' : peAnswerLabel(a.given)) : '?';
+      return `<span class="prog-slot${a ? ' given' : ''}${i === peStep ? ' current' : ''}">${text}</span>`;
+    }).join('<span class="prog-arrow">→</span>');
+    el.style.display = '';
     return;
   }
   el.innerHTML = peChords.map((c, i) => {
@@ -406,3 +441,118 @@ function peRenderSlots() {
   }).join('<span class="prog-arrow">→</span>');
   el.style.display = '';
 }
+
+// ── TEST MODE ──
+function peAnswerLabel(v) {
+  if (v === null || v === undefined) return '—';
+  if (bassExercise === 'name') return CADENCES[+v] ? CADENCES[+v].name : v;
+  if (bassExercise === 'roots') return ROOT_NUMERALS[+v];
+  return v;
+}
+
+// A new progression in the test: remember what it was, to review afterwards
+function peTestBegin() {
+  if (!peTestLength) return;
+  peTestLog.push({
+    name: peProg.name,
+    key: currentKeyDisplay,
+    keyRoot: bassKeyRoot,
+    chords: peChords.map(c => ({ notes: c.notes.slice(), name: c.name, pos: c.pos, degRoot: c.degRoot })),
+    answers: [],
+  });
+}
+
+// Lock the answer in and move on — no chime, no colours, no reveal
+function peTestAnswer(value) {
+  const truth = peTruth();
+  const entry = peTestLog[peTestLog.length - 1];
+  entry.answers.push({ given: value, truth, right: value === truth });
+  if (value !== truth) markAssignmentMistake();
+  commitAssignmentResult(false); // still feeds the overlearning records
+  if (value !== null) {
+    const btn = peMark(value, 'picked');
+    if (btn) setTimeout(() => btn.classList.remove('picked'), 250);
+  }
+  peStep = bassExercise === 'name' ? peChords.length : peStep + 1;
+  if (peStep >= peChords.length) {
+    peDone = true;
+    peBusy = true;
+    peRender();
+    if (peTestLog.length >= peTestLength) later(peEndTest, 500);
+    else later(peNext, 700);
+    return;
+  }
+  beginAssignmentAttempt();
+  roundStart = performance.now();
+  peRender();
+}
+
+let peTestFinished = false;
+
+function peEndTest() {
+  if (!gameActive) return;
+  peTestFinished = true;
+  gameActive = false; // finished, not abandoned: nothing left to charge as a mistake
+  endGame(false);
+  peTestFinished = false;
+}
+
+// Called by endGame: score, best, and the full review
+function peShowTestResults() {
+  const answers = peTestLog.flatMap(e => e.answers);
+  const right = answers.filter(a => a.right).length;
+  const perfect = peTestLog.filter(e => e.answers.length && e.answers.every(a => a.right)).length;
+  const pct = answers.length ? Math.round(100 * right / answers.length) : 0;
+  const bestKey = `notechaser_hi_test_${bassExercise}_${peTestLength}`;
+  let prev = 0;
+  try { prev = parseInt(localStorage.getItem(bestKey) || '0') || 0; } catch (e) {}
+  const isNewBest = pct > prev;
+  if (isNewBest) { try { localStorage.setItem(bestKey, String(pct)); } catch (e) {} }
+
+  const title = document.querySelector('#gameover .go-title');
+  title.textContent = pct === 100 ? 'PERFECT!' : 'TEST DONE';
+  title.classList.add('test');
+  document.getElementById('goScore').textContent = `${right}/${answers.length}`;
+  document.getElementById('goScoreLabel').textContent = bassExercise === 'name'
+    ? `Progressions named · ${pct}%`
+    : `${bassExercise === 'roots' ? 'Roots' : 'Positions'} right · ${pct}% · ${perfect}/${peTestLog.length} progressions perfect`;
+  const bestEl = document.getElementById('goBest');
+  if (isNewBest && pct > 0) { bestEl.textContent = 'NEW BEST!'; bestEl.className = 'go-best go-new-best'; }
+  else { bestEl.textContent = `BEST: ${prev}%`; bestEl.className = 'go-best'; }
+
+  const review = document.getElementById('goReview');
+  const legend = bassExercise === 'name' ? ''
+    : '<div class="review-legend">Each chord shows the right answer — <b class="ok">green</b> when you had it, <b class="bad">yellow</b> with <s>yours</s> struck out when you didn\'t. ▶ plays it again.</div>';
+  review.innerHTML = legend + peTestLog.map((e, i) => {
+    const ok = e.answers.length && e.answers.every(a => a.right);
+    let body;
+    if (bassExercise === 'name') {
+      const a = e.answers[0];
+      body = ok ? '' : `<div class="review-detail">you said <s>${peAnswerLabel(a && a.given)}</s></div>`;
+    } else {
+      body = '<div class="review-chips">' + e.chords.map((c, k) => {
+        const a = e.answers[k];
+        const truthLabel = bassExercise === 'positions' ? c.pos : ROOT_NUMERALS[c.degRoot];
+        const wrong = a && !a.right ? ` <s>${peAnswerLabel(a.given)}</s>` : '';
+        return `<span class="review-chip ${a && a.right ? 'ok' : 'bad'}">${c.name} <b>${truthLabel}</b>${wrong}</span>`;
+      }).join('') + '</div>';
+    }
+    return `<div class="review-row ${ok ? 'ok' : 'bad'}">
+      <button class="review-play" onclick="peReviewPlay(${i})" title="Hear it again">&#9654;</button>
+      <div class="review-main"><div class="review-head">${i + 1}. ${ok ? '✓' : '✗'} ${e.name} <span class="review-key">in ${e.key}</span></div>${body}</div>
+    </div>`;
+  }).join('');
+  review.style.display = '';
+}
+
+function peReviewPlay(i) {
+  const e = peTestLog[i];
+  if (!e) return;
+  initAudio();
+  cancelSequences();
+  stopAllVoices();
+  pePlay(true, null, e.chords, e.keyRoot);
+}
+
+// Show the remembered Practice/Test choice
+if (document.querySelector(".pe-test-btn")) setPeTest(peTestLength);

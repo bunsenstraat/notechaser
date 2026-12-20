@@ -2768,8 +2768,8 @@ function gameLoop() {
   const pct = Math.max(0, 1 - elapsed / TIMEOUT);
   document.getElementById('timerBar').style.width = (pct * 100) + '%';
 
-  // Timeout
-  if (elapsed > TIMEOUT) {
+  // Timeout — except in a test, which is about getting it right, not fast
+  if (elapsed > TIMEOUT && !(isProgEar() && peTestLength)) {
     endGame();
     return;
   }
@@ -3221,7 +3221,7 @@ function renderMasteryDisplay() {
   if (!info) { el.textContent = ''; el.style.display = 'none'; return; }
   // Identify: the label IS the answer — and even the streak count hints at it
   if (isChordIdentify() && !identifyAnswered) { el.textContent = ''; el.style.display = 'none'; return; }
-  if (isProgEar() && !peDone) { el.textContent = ''; el.style.display = 'none'; return; }
+  if (isProgEar() && (!peDone || peTestLength)) { el.textContent = ''; el.style.display = 'none'; return; }
   // Peek — don't auto-create a record just for display; show fresh defaults
   // if we haven't tracked this assignment before.
   const stats = progressPeek(info.key) || { currentStreak: 0, mistakes: 0, mastered: false };
@@ -3791,9 +3791,14 @@ function endGame(quit) {
   if (animFrame) cancelAnimationFrame(animFrame);
   stopMic();
 
-  if (!quit) playFailSound();
+  document.querySelector('#gameover .go-title').textContent = 'GAME OVER';
+  document.querySelector('#gameover .go-title').classList.remove('test');
+  document.getElementById('goReview').style.display = 'none';
+  if (!quit && !peTestFinished) playFailSound();
 
-  if (isProgEar()) {
+  if (isProgEar() && peTestFinished) {
+    peShowTestResults();
+  } else if (isProgEar()) {
     // Each naming exercise keeps its own best
     const prevBest = peBest();
     const isNewBest = score > prevBest;
@@ -3968,7 +3973,8 @@ let gameBackTimer = null;
 
 function onGameBack() {
   const btn = document.getElementById('gameBackBtn');
-  if (score > 0 && !btn.classList.contains('armed')) {
+  const midTest = isProgEar() && peTestLength && peTestLog.some(e => e.answers.length);
+  if ((score > 0 || midTest) && !btn.classList.contains('armed')) {
     btn.classList.add('armed');
     btn.textContent = 'Tap again to quit';
     clearTimeout(gameBackTimer);

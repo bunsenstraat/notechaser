@@ -1619,3 +1619,59 @@ body.pk-expanded #game { overflow-y: auto; }
 @media (max-width: 380px) {
   .pk-label:not(.pk-label-c) { display: none; }
 }
+
+/* ── Progressions by Ear: test mode ── */
+.prog-slot.given { border: 1px solid var(--text-dim); color: var(--text); }
+.identify-btn.picked { border-color: var(--text); background: var(--surface2); }
+.go-review {
+  width: 100%;
+  max-width: 520px;
+  max-height: 42vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.review-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.review-row.ok { border-color: var(--green-dim); }
+.review-row.bad { border-color: rgba(255,51,85,0.5); }
+.review-play {
+  flex-shrink: 0;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--cyan-dim);
+  background: transparent;
+  color: var(--cyan);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.review-main { min-width: 0; }
+.review-head { font-size: 0.85rem; color: var(--text); }
+.review-row.ok .review-head { color: var(--green); }
+.review-key, .review-detail { font-size: 0.75rem; color: var(--text-dim); }
+.review-detail s, .review-chip s { color: var(--red); }
+.review-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.review-chip {
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.review-chip b { color: var(--text); }
+.review-chip.ok b { color: var(--green); }
+.review-chip.bad b { color: var(--yellow); }
+.go-title.test { color: var(--cyan); text-shadow: var(--glow-cyan); }
+.review-legend { font-size: 0.72rem; color: var(--text-dim); line-height: 1.4; }
+.review-legend b.ok { color: var(--green); }
+.review-legend b.bad { color: var(--yellow); }
+.review-legend s { color: var(--red); }

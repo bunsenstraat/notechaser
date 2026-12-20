@@ -136,6 +136,14 @@
           <button class="dir-btn bass-voicing-btn" data-bvoc="positions" onclick="setBassVoicing('positions')" title="A/B position voicings with the root in the bass, voice-led">A/B positions</button>
         </div>
       </div>
+      <div id="peTestRow" style="display:none">
+        <div class="section-label" style="margin-top:12px">Mode</div>
+        <div class="dir-row">
+          <button class="dir-btn pe-test-btn selected" data-petest="0" onclick="setPeTest(0)" title="Keeps going; hear right away whether you were right">Practice</button>
+          <button class="dir-btn pe-test-btn" data-petest="10" onclick="setPeTest(10)" title="10 progressions, one answer each, no feedback — score and review at the end">Test · 10</button>
+          <button class="dir-btn pe-test-btn" data-petest="20" onclick="setPeTest(20)" title="20 progressions, one answer each, no feedback — score and review at the end">Test · 20</button>
+        </div>
+      </div>
       <div class="mic-hint" id="bassExNote" style="margin-top:6px"></div>
       <div class="section-label" style="margin-top:12px">Progressions</div>
       <div class="scale-grid" id="cadenceGrid"></div>
@@ -536,6 +544,7 @@
       <div class="go-score-label" id="goScoreLabel">Intervals Nailed</div>
     </div>
     <div class="go-best" id="goBest">BEST: 0</div>
+    <div class="go-review" id="goReview" style="display:none"></div>
     <button class="retry-btn" onclick="retryGame()">Play Again</button>
     <button class="back-btn" onclick="backToSetup()">Back to Menu</button>
   </div>
